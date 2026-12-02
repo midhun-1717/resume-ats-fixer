@@ -6,7 +6,7 @@ from Gemini. Email the fixes to yourself with one click.
 ## How it works
 1. Enter your name and email
 2. Upload your resume in the chat
-3. Gemini returns an impression, exactly 3 fixes, and one strength
+3. Gemini returns an estimated fit score out of 100 for your target role, what's missing, and the top 3 actions
 4. Click "Email me the fixes" to get a summary in your inbox
 
 ## Prompt design
@@ -14,6 +14,7 @@ from Gemini. Email the fixes to yourself with one click.
 - Never invents experience; only rewords what the resume already says
 - Refuses full rewrites, but offers its 3 fixes instead
 - Judges ATS-friendliness (structure, keywords), never claims to predict a real ATS score
+- Scores against a fixed 6-category rubric (skills 30, projects 25, format 15, impact 15, education 10, completeness 5), with temperature 0.2 for consistent resultsste
 
 ## Tech
 Python, Streamlit, Google Gemini (google-genai), Gmail SMTP

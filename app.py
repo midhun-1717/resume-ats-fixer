@@ -8,57 +8,50 @@ from google.genai import types
 from prompts import SYSTEM_PROMPT, SUMMARY_REQUEST_PROMPT, WELCOME_MESSAGE_TEMPLATE
 
 MODEL_NAME = "gemini-3.5-flash"
-st.set_page_config(page_title="ResumeFix", page_icon="📄")
+st.set_page_config(page_title="ResumeFix")
 
 CUSTOM_CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-:root { --accent:#6366F1; --accent2:#A855F7; --card:#121829; --line:rgba(255,255,255,.08); --muted:#9CA3AF; }
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap');
+:root { --bg:#111315; --card:#181B1E; --line:#2A2E33; --ink:#ECE8E1; --muted:#8E949B; --accent:#C9A66B; }
 
-.stApp { background: radial-gradient(900px 480px at 50% -8%, rgba(99,102,241,.28), transparent 70%), #0B0F1A; }
+.stApp { background: var(--bg); }
 header[data-testid="stHeader"] { background: transparent; }
 #MainMenu, footer { visibility: hidden; }
-.block-container { max-width: 780px; padding-top: 3.5rem; padding-bottom: 6rem; }
+[data-testid="stHeaderActionElements"] { display: none; }
+.block-container { max-width: 760px; padding-top: 3.5rem; padding-bottom: 6rem; }
 [data-testid="stBottom"], [data-testid="stBottom"] > div { background: transparent; }
 
-.stApp, h1, h2, h3, h4, p, label, input, textarea, .stButton button { font-family: 'Inter', sans-serif; }
-h1 {
-    font-weight: 800; font-size: 2.8rem; letter-spacing: -0.03em;
-    background: linear-gradient(90deg, #FFFFFF, #C7D2FE 60%, #A5B4FC);
-    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-}
+.stApp, p, label, input, textarea, .stButton button { font-family: 'Inter', sans-serif; }
+h1 { font-family: 'Fraunces', serif; font-weight: 600; font-size: 2.6rem; letter-spacing: -0.01em; color: var(--ink); }
+.eyebrow { font-family: 'Inter', sans-serif; font-size: .72rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin-bottom: .4rem; }
 [data-testid="stCaptionContainer"] { color: var(--muted); }
 
-[data-testid="stForm"] {
-    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
-    padding: 1.75rem; box-shadow: 0 20px 60px rgba(0,0,0,.45);
-}
-[data-baseweb="input"] { background: #0E1424; border: 1px solid var(--line); border-radius: 12px; }
-[data-baseweb="input"] input { background: transparent; }
+[data-testid="stForm"] { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.5rem; }
+[data-baseweb="input"], [data-baseweb="textarea"] { background: #14171A; border: 1px solid var(--line); border-radius: 8px; }
+[data-baseweb="input"] input, [data-baseweb="textarea"] textarea { background: transparent; }
+[data-baseweb="input"]:focus-within, [data-baseweb="textarea"]:focus-within { border-color: var(--accent); }
 
 .stButton > button, [data-testid="stFormSubmitButton"] > button {
-    border: none; border-radius: 12px; padding: .6rem 1.5rem; font-weight: 600;
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    box-shadow: 0 8px 24px rgba(99,102,241,.35);
-    transition: transform .15s, box-shadow .15s;
+    background: var(--accent); border: none; border-radius: 8px;
+    padding: .55rem 1.4rem; font-weight: 600; transition: background .15s;
 }
-.stButton > button p, [data-testid="stFormSubmitButton"] > button p { color: #fff; }
-.stButton > button:hover, [data-testid="stFormSubmitButton"] > button:hover {
-    transform: translateY(-1px); box-shadow: 0 12px 30px rgba(168,85,247,.4);
-}
+.stButton > button p, [data-testid="stFormSubmitButton"] > button p { color: #111315; }
+.stButton > button:hover, [data-testid="stFormSubmitButton"] > button:hover { background: #D8B87F; }
+[data-testid="stSidebar"] .stButton > button { background: transparent; border: 1px solid var(--accent); }
+[data-testid="stSidebar"] .stButton > button p { color: var(--accent); }
+[data-testid="stSidebar"] .stButton > button:hover { background: rgba(201,166,107,.12); }
 
-[data-testid="stChatMessage"] {
-    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-    padding: 1rem 1.25rem; margin-bottom: .75rem;
-}
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
-    background: rgba(99,102,241,.14); border-color: rgba(99,102,241,.35);
-}
-[data-testid="stChatInput"] { border-radius: 16px; }
-[data-testid="stSidebar"] { background: #0E1424; border-right: 1px solid var(--line); }
+[data-testid="stChatMessageAvatarUser"], [data-testid="stChatMessageAvatarAssistant"] { display: none; }
+[data-testid="stChatMessage"] { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: .75rem; }
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) { background: #1E2226; }
+.role-label { font-size: .68rem; font-weight: 600; letter-spacing: .16em; color: var(--muted); margin-bottom: .35rem; }
+[data-testid="stChatInput"] { border-radius: 10px; }
+[data-testid="stSidebar"] { background: #0D0F10; border-right: 1px solid var(--line); }
 </style>
 """
 st.html(CUSTOM_CSS)
+
 GEMINI_API_KEY = st.secrets["GEMINI_API_KEY"]
 GMAIL_ADDRESS = st.secrets["GMAIL_ADDRESS"]
 GMAIL_APP_PASSWORD = st.secrets["GMAIL_APP_PASSWORD"]
@@ -72,13 +65,14 @@ def get_gemini_client():
 gemini_client = get_gemini_client()
 
 if "onboarded" not in st.session_state:
+    st.html('<div class="eyebrow">Resume review</div>')
     st.title("ResumeFix")
-    st.caption("Upload your resume. Get 3 fixes. Email yourself the results.")
+    st.caption("Get a role-specific score, see what's missing, and email yourself the results.")
 
     with st.form("onboarding_form"):
         name = st.text_input("Your name")
         email = st.text_input("Your email address", placeholder="you@example.com")
-        submitted = st.form_submit_button("Let's go 🚀")
+        submitted = st.form_submit_button("Continue")
 
     if submitted:
         if not name.strip() or "@" not in email:
@@ -88,15 +82,21 @@ if "onboarded" not in st.session_state:
             st.session_state.email = email.strip()
             st.session_state.chat = gemini_client.chats.create(
                 model=MODEL_NAME,
-                config=types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT),
+                config=types.GenerateContentConfig(
+                    system_instruction=SYSTEM_PROMPT,
+                    temperature=0.2,
+                ),
             )
             st.session_state.messages = []
             st.session_state.onboarded = True
             st.rerun()
     st.stop()
 
+
 def render_message(message):
+    label = "YOU" if message["role"] == "user" else "RESUMEFIX"
     with st.chat_message(message["role"]):
+        st.html(f'<div class="role-label">{label}</div>')
         st.write(message["content"])
 
 
@@ -112,8 +112,28 @@ def ask_gemini(parts):
         return f"Sorry, something went wrong: {error}"
 
 
-st.title("📄 ResumeFix")
-st.caption(f"Logged in as {st.session_state.name} - fixes go to {st.session_state.email}")
+def build_context():
+    role = st.session_state.target_role.strip()
+    jd = st.session_state.job_desc.strip()
+    if not role:
+        return "Target role: not provided. Give a general ATS-readiness score."
+    text = f"Target role: {role}."
+    if jd:
+        text += f"\n\nJob description:\n{jd[:4000]}"
+    return text
+
+
+# Sidebar fields must run BEFORE the chat code that reads them,
+# because Streamlit executes the script top to bottom.
+st.sidebar.markdown("### ResumeFix")
+st.sidebar.caption("Role-specific resume review")
+st.sidebar.divider()
+st.sidebar.text_input("Target role", key="target_role", placeholder="e.g. Cyber Security Analyst")
+st.sidebar.text_area("Job description (optional)", key="job_desc", height=120)
+st.sidebar.divider()
+
+st.title("ResumeFix")
+st.caption(f"Signed in as {st.session_state.name} - fixes go to {st.session_state.email}")
 
 if not st.session_state.messages:
     add_message("assistant", WELCOME_MESSAGE_TEMPLATE.format(name=st.session_state.name))
@@ -131,28 +151,31 @@ if user_input:
     parts = []
     if user_input.files:
         resume = user_input.files[0]
+        role = st.session_state.target_role.strip()
         parts.append(types.Part.from_bytes(data=resume.getvalue(), mime_type=resume.type))
-        add_message("user", f"📎 {resume.name}")
+        parts.append(build_context())
+        label = f"Uploaded: {resume.name}"
+        if role:
+            label += f" (target role: {role})"
+        add_message("user", label)
+        if not user_input.text:
+            parts.append("Please review and score this resume.")
     if user_input.text:
         parts.append(user_input.text)
         add_message("user", user_input.text)
-    elif user_input.files:
-        parts.append("Please review this resume.")
 
     with st.spinner("Reviewing your resume..."):
         answer = ask_gemini(parts)
     add_message("assistant", answer)
 
-st.sidebar.markdown("### ResumeFix")
-st.sidebar.caption("AI resume reviewer · 3 fixes, straight to your inbox")
-st.sidebar.divider()
 
 def send_email(to_address, body):
     msg = MIMEText(body, "plain", "utf-8")
     msg["Subject"] = "Your ResumeFix feedback"
     msg["From"] = GMAIL_ADDRESS
     msg["To"] = to_address
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+    with smtplib.SMTP("smtp.gmail.com", 587, timeout=30) as server:
+        server.starttls()
         server.login(GMAIL_ADDRESS, GMAIL_APP_PASSWORD)
         server.send_message(msg)
 
