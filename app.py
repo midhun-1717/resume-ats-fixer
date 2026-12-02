@@ -9,7 +9,7 @@ from google.genai import types
 
 from prompts import SYSTEM_PROMPT, SUMMARY_REQUEST_PROMPT, WELCOME_MESSAGE_TEMPLATE
 
-MODEL_NAME = "gemini-3.5-flash"
+MODEL_NAME = "gemini-2.5-flash"
 st.set_page_config(page_title="ResumeFix")
 
 CUSTOM_CSS = """
