@@ -106,10 +106,18 @@ def add_message(role, content):
 
 
 def ask_gemini(parts):
-    try:
-        return st.session_state.chat.send_message(parts).text
-    except Exception as error:
-        return f"Sorry, something went wrong: {error}"
+    for attempt in range(4):
+        try:
+            return st.session_state.chat.send_message(parts).text
+        except Exception as error:
+            msg = str(error)
+            busy = any(c in msg for c in ("429", "503", "UNAVAILABLE", "RESOURCE_EXHAUSTED"))
+            if busy and attempt < 3:
+                time.sleep(3 * (attempt + 1))
+                continue
+            if busy:
+                return "The AI service is busy right now. Please wait a minute and try again."
+            return f"Sorry, something went wrong: {error}"
 
 
 def build_context():
@@ -178,7 +186,6 @@ def send_email(to_address, body):
         server.starttls()
         server.login(GMAIL_ADDRESS, GMAIL_APP_PASSWORD)
         server.send_message(msg)
-
 
 if st.sidebar.button("Email me the fixes"):
     if len(st.session_state.messages) < 3:
